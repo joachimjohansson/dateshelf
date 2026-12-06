@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Window shell. Text comes from i18n.js (data-t / data-tp); behaviour from app.js. -->
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dateshelf</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Dateshelf</h1>
+      <div class="row">
+        <button id="open-settings" class="ghost small" data-t="settings"></button>
+        <div class="seg" role="group" aria-label="Language">
+          <button data-lang="sv">SV</button><button data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <ol class="steps" aria-label="Steg">
+      <li data-step="1"><span>1</span><b data-t="step_choose"></b></li>
+      <li data-step="2"><span>2</span><b data-t="step_review"></b></li>
+      <li data-step="3"><span>3</span><b data-t="step_sort"></b></li>
+    </ol>
+
+    <section class="card">
+      <div class="field" data-drop="source">
+        <label for="source" data-t="source"></label>
+        <div class="row"><input id="source" spellcheck="false" data-tp="drop_hint"><button class="ghost" data-pick="source" data-t="choose"></button></div>
+      </div>
+      <div class="field" data-drop="target">
+        <label for="target" data-t="target"></label>
+        <div class="row"><input id="target" spellcheck="false" data-tp="drop_hint"><button class="ghost" data-pick="target" data-t="choose"></button></div>
+      </div>
+      <details id="advanced">
+        <summary data-t="advanced"></summary>
+        <div class="checks">
+        <label class="check"><input type="checkbox" id="clean_empty"><span><b data-t="clean_empty"></b><small data-t="clean_empty_help"></small></span></label>
+        <label class="check"><input type="checkbox" id="move_library"><span><b data-t="move_library"></b><small class="warn" data-t="move_library_help"></small></span></label>
+        </div>
+      </details>
+    </section>
+
+    <p id="exif-warning" class="notice" hidden><span data-t="exif_missing"></span> <button id="exif-fix" class="ghost small" data-t="exif_fix"></button></p>
+
+    <section class="actions">
+      <button id="primary" class="primary"></button>
+      <button id="cancel" class="ghost" data-t="cancel" hidden></button>
+      <button id="open" class="ghost" data-t="open_target" hidden></button>
+      <span class="spacer"></span>
+      <button id="save" class="ghost" data-t="save_report" disabled></button>
+    </section>
+
+    <section class="status" aria-live="polite">
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p id="status-text"></p>
+    </section>
+
+    <section id="summary" hidden>
+      <div class="tiles" id="tiles"></div>
+      <ul id="warnings" class="warnings" hidden></ul>
+    </section>
+
+    <section id="results" hidden>
+      <div class="tools">
+        <input id="query" type="search" data-tp="search" spellcheck="false">
+        <span id="filter-label"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th data-t="col_action"></th><th data-t="col_from"></th><th data-t="col_to"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <button id="more" class="ghost" data-t="show_more" hidden></button>
+    </section>
+  </main>
+
+  <dialog id="confirm">
+    <p id="confirm-text"></p>
+    <div class="row end">
+      <button class="ghost" id="confirm-no" data-t="no"></button>
+      <button class="primary" id="confirm-yes" data-t="yes"></button>
+    </div>
+  </dialog>
+
+  <dialog id="settings">
+    <h2 data-t="settings"></h2>
+    <div class="field">
+      <label for="exiftool" data-t="exiftool"></label>
+      <div class="row"><input id="exiftool" spellcheck="false" data-tp="exiftool_hint"><button class="ghost" data-pick="exiftool" data-t="choose_exe"></button></div>
+      <p id="exif-state" class="hint"></p>
+      <div class="row"><button id="exif-download" class="ghost" data-t="exif_download"></button></div>
+    </div>
+    <div class="row end"><button class="primary" id="settings-close" data-t="close"></button></div>
+  </dialog>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

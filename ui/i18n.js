@@ -1,0 +1,116 @@
+// UI strings per language. To add a language: copy the "en" block, translate the values and
+// add a button in index.html. Keys missing in a language fall back to Swedish.
+// The report rows themselves (paths, dates) come from the worker; only labels live here.
+const STRINGS = {
+  sv: {
+    step_choose: "Välj mappar", step_review: "Granska", step_sort: "Sortera",
+    source: "Källa", target: "Mål", drop_hint: "Skriv en sökväg eller dra en mapp hit",
+    choose: "Välj…", choose_exe: "Välj program…",
+    advanced: "Avancerat", settings: "Inställningar", close: "Klar",
+    exif_missing: "ExifTool saknas, så filer utan inbyggt datum (t.ex. vissa RAW- och videoformat) sorteras efter filnamn eller ändringsdatum.",
+    exif_fix: "Åtgärda…", exif_download: "Ladda ner ExifTool (öppnar exiftool.org)",
+    exif_ok: "ExifTool hittad.", exif_none: "Ingen ExifTool vald. Ladda ner den, packa upp och välj exiftool.exe här.", exif_bad: "Filen finns inte. Kontrollera sökvägen.",
+    exiftool: "ExifTool (valfritt, ger metadata för fler format)", exiftool_hint: "Hittas automatiskt om det finns i sökvägen",
+    clean_empty: "Städa efter sortering",
+    clean_empty_help: "Tar bort tomma mappar, även källmappen, och arkiverar XMP-rester, Mac-rester och miniatyrer.",
+    move_library: "Flytta även bilder ur iPhoto/Bilder-bibliotek",
+    move_library_help: "Av: bilder i ett bibliotek kopieras och biblioteket förblir helt. På: de flyttas ut, och biblioteket tappar sina originalfiler och går sönder. Slå bara på för en kopia av biblioteket.",
+    preview: "Förhandsvisa", sort_n: "Sortera {n} bilder", sort_cleanup: "Utför städning", cancel: "Avbryt",
+    save_report: "Spara rapport…", open_target: "Öppna målmappen",
+    confirm_sort: "{n} bilder flyttas eller kopieras till målmappen. Fortsätta?",
+    confirm_cleanup: "Det finns inga bilder att sortera, men städningen utförs. Fortsätta?",
+    yes: "Fortsätt", no: "Tillbaka",
+    pick_source: "Välj källmapp", pick_target: "Välj målmapp", pick_exiftool: "Välj ExifTool",
+    report_title: "Spara rapport", report_file: "dateshelf-rapport.txt",
+    idle: "Välj källa och mål och klicka på Förhandsvisa. Inget ändras förrän du bekräftat.",
+    scanning: "Söker… {found} bildfiler hittade",
+    reviewing: "Granskar {done} av {total} bilder",
+    sorting: "Sorterar {done} av {total} · {left} kvar · {failed} fel",
+    eta: "ca {time} kvar", cleaning: "Städar…", cancelling: "Avbryter efter aktuell bild…",
+    preview_ready: "Förhandsvisningen är klar. Granska och klicka på Sortera.",
+    empty: "Inget att sortera eller städa.",
+    complete: "Klart. Allt i tabellen nedan är genomfört.",
+    warning: "Klart med varningar. Se sammanfattningen.",
+    failed: "Körningen misslyckades. Se varningarna.",
+    cancelled: "Avbruten. Redan flyttade bilder ligger kvar. Förhandsvisa igen för att fortsätta.",
+    saved: "Rapporten sparades.",
+    tile_move: "Flyttas", tile_copy: "Kopieras", tile_duplicate: "Dubbletter", tile_screenshot: "Skärmdumpar",
+    tile_meme: "Memes", tile_xmp: "XMP-filer", tile_archive: "Arkiveras", tile_folder: "Mappar tas bort",
+    tile_kept: "Mappar kvar", tile_skipped: "Hoppas över", tile_warning: "Varningar",
+    tile_move_done: "Flyttade", tile_copy_done: "Kopierade", tile_folder_done: "Mappar borttagna",
+    all_rows: "Alla", search: "Sök i sökvägar", showing: "{shown} av {total}", show_more: "Visa fler",
+    col_action: "Åtgärd", col_from: "Från", col_to: "Till",
+    act_move: "Flytta", act_copy: "Kopiera", act_duplicate: "Dubblett", act_screenshot: "Skärmdump",
+    act_meme: "Meme", act_xmp: "XMP", act_archive: "Arkivera", act_folder: "Ta bort mapp",
+    act_kept: "Kvar", act_skipped: "Hoppas över", act_warning: "Varning",
+    skip_library_copy: "Finns redan i målet", no_rows: "Inga rader.",
+    err_missing_paths: "Välj både källa och mål.",
+    err_preview_required: "Inställningarna har ändrats. Förhandsvisa igen innan du sorterar.",
+    err_busy: "En körning pågår redan.", err_path_encoding: "Sökvägen innehåller tecken som inte kan visas.",
+    err_folder_missing: "Mappen finns inte längre.",
+    err_generic: "Fel: {code} {detail}",
+  },
+  en: {
+    step_choose: "Choose folders", step_review: "Review", step_sort: "Sort",
+    source: "Source", target: "Destination", drop_hint: "Type a path or drop a folder here",
+    choose: "Choose…", choose_exe: "Choose program…",
+    advanced: "Advanced", settings: "Settings", close: "Done",
+    exif_missing: "ExifTool is missing, so files without a built-in date (e.g. some RAW and video formats) are sorted by file name or modified date.",
+    exif_fix: "Fix…", exif_download: "Download ExifTool (opens exiftool.org)",
+    exif_ok: "ExifTool found.", exif_none: "No ExifTool selected. Download it, unzip it and choose exiftool.exe here.", exif_bad: "The file does not exist. Check the path.",
+    exiftool: "ExifTool (optional, reads metadata for more formats)", exiftool_hint: "Found automatically when it is on the path",
+    clean_empty: "Clean up after sorting",
+    clean_empty_help: "Removes empty folders, including the source folder, and archives XMP leftovers, Mac leftovers and thumbnails.",
+    move_library: "Also move pictures out of iPhoto/Photos libraries",
+    move_library_help: "Off: pictures inside a library are copied and the library stays intact. On: they are moved out, so the library loses its original files and breaks. Only turn on for a copy of the library.",
+    preview: "Preview", sort_n: "Sort {n} images", sort_cleanup: "Run cleanup", cancel: "Cancel",
+    save_report: "Save report…", open_target: "Open destination",
+    confirm_sort: "{n} images will be moved or copied to the destination. Continue?",
+    confirm_cleanup: "There are no images to sort, but the cleanup will run. Continue?",
+    yes: "Continue", no: "Back",
+    pick_source: "Choose source folder", pick_target: "Choose destination folder", pick_exiftool: "Choose ExifTool",
+    report_title: "Save report", report_file: "image-sorter-report.txt",
+    idle: "Choose a source and destination, then click Preview. Nothing changes until you confirm.",
+    scanning: "Searching… {found} image files found",
+    reviewing: "Reviewing {done} of {total} images",
+    sorting: "Sorting {done} of {total} · {left} left · {failed} errors",
+    eta: "about {time} left", cleaning: "Cleaning up…", cancelling: "Stopping after the current image…",
+    preview_ready: "Preview ready. Review it, then click Sort.",
+    empty: "Nothing to sort or clean.",
+    complete: "Done. Everything in the table below has been carried out.",
+    warning: "Done with warnings. See the summary.",
+    failed: "The run failed. See the warnings.",
+    cancelled: "Cancelled. Images already moved stay moved. Preview again to continue.",
+    saved: "Report saved.",
+    tile_move: "Will move", tile_copy: "Will copy", tile_duplicate: "Duplicates", tile_screenshot: "Screenshots",
+    tile_meme: "Memes", tile_xmp: "XMP files", tile_archive: "Archived", tile_folder: "Folders removed",
+    tile_kept: "Folders kept", tile_skipped: "Skipped", tile_warning: "Warnings",
+    tile_move_done: "Moved", tile_copy_done: "Copied", tile_folder_done: "Folders removed",
+    all_rows: "All", search: "Search paths", showing: "{shown} of {total}", show_more: "Show more",
+    col_action: "Action", col_from: "From", col_to: "To",
+    act_move: "Move", act_copy: "Copy", act_duplicate: "Duplicate", act_screenshot: "Screenshot",
+    act_meme: "Meme", act_xmp: "XMP", act_archive: "Archive", act_folder: "Remove folder",
+    act_kept: "Kept", act_skipped: "Skipped", act_warning: "Warning",
+    skip_library_copy: "Already in destination", no_rows: "No rows.",
+    err_missing_paths: "Choose both a source and a destination.",
+    err_preview_required: "Settings changed. Preview again before sorting.",
+    err_busy: "A run is already in progress.", err_path_encoding: "The path contains characters that cannot be shown.",
+    err_folder_missing: "The folder no longer exists.",
+    err_generic: "Error: {code} {detail}",
+  },
+};
+
+/** Looks up a string and fills {placeholders} from `values`. */
+function t(key, values = {}) {
+  const lang = document.documentElement.lang;
+  const text = (STRINGS[lang] && STRINGS[lang][key]) ?? STRINGS.sv[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
+}
+
+/** Applies the language to every element marked with data-t (text) or data-tp (placeholder). */
+function applyLanguage(lang) {
+  document.documentElement.lang = STRINGS[lang] ? lang : "sv";
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = t(el.dataset.tp)));
+  document.querySelectorAll("[data-lang]").forEach((el) => el.setAttribute("aria-pressed", el.dataset.lang === document.documentElement.lang));
+}
