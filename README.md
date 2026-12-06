@@ -2,6 +2,10 @@
 
 Dateshelf är ett Windows-program i Rust för att samla bilder från en hårddisk. Filnamnen behålls och bildfilerna skrivs inte om. ZIP-filen innehåller en körfil för 64-bitars Windows samt Rust-källkoden.
 
+## Installation och uppdatering
+
+Hämta `Dateshelf_x.y.z_x64-setup.exe` från sidan Releases på GitHub och kör den. Installationen kan hämta ExifTool åt dig. Programmet söker själv efter nya versioner vid start och under Inställningar. Nya releaser byggs genom att pusha en tagg som `v0.10.2`.
+
 ## Gränssnitt (0.9.0)
 
 Fönstret är byggt i tre steg: **Välj mappar**, **Granska**, **Sortera**. En enda huvudknapp byter roll efter steg.
