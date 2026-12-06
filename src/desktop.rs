@@ -455,6 +455,10 @@ fn find_exiftool() -> Option<String> {
     let mut folders: Vec<std::path::PathBuf> = std::env::var_os("PATH")
         .map(|path| std::env::split_paths(&path).collect())
         .unwrap_or_default();
+    // The installer puts its optional ExifTool download next to the program.
+    if let Some(dir) = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|p| p.join("exiftool"))) {
+        folders.insert(0, dir);
+    }
     for fixed in [
         "C:\\Program Files\\ExifTool",
         "C:\\Windows",

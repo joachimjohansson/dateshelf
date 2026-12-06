@@ -22,13 +22,16 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.png", "icons/icon.ico"],
+    "resources": { "installer/get-exiftool.ps1": "get-exiftool.ps1" },
     "publisher": "Joachim Johansson",
     "shortDescription": "Sorts photos into year/month/day folders",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
         "languages": ["Swedish", "English"],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": false,
+        "template": "installer.nsi",
+        "installerHooks": "installer/hooks.nsh"
       }
     }
   }
