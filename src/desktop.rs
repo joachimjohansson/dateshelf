@@ -482,6 +482,64 @@ fn open_folder(path: String) -> Invoke<()> {
         .map_err(|error| CommandError::new("open_failed", error))
 }
 
+/// Crash report: a panic writes the backtrace here; the next start offers to send it as a GitHub issue.
+fn crash_file() -> Option<PathBuf> {
+    Some(settings::settings_path().ok()?.parent()?.join("crash-report.txt"))
+}
+
+/// Replaces the user profile folder so the (public) issue does not name the user.
+fn anonymize(text: &str) -> String {
+    match std::env::var("USERPROFILE") {
+        Ok(home) if !home.is_empty() => text.replace(&home, "%USERPROFILE%").replace(&home.replace('\\', "/"), "%USERPROFILE%"),
+        _ => text.to_string(),
+    }
+}
+
+fn install_crash_hook() {
+    let default = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let thread = std::thread::current();
+        let report = format!(
+            "Thread: {}
+{}
+
+{}",
+            thread.name().unwrap_or("unnamed"),
+            info,
+            std::backtrace::Backtrace::force_capture()
+        );
+        if let Some(file) = crash_file() {
+            let _ = std::fs::write(file, anonymize(&report));
+        }
+        default(info);
+    }));
+}
+
+#[tauri::command]
+fn crash_report() -> Option<String> {
+    std::fs::read_to_string(crash_file()?).ok().filter(|r| !r.trim().is_empty())
+}
+
+#[tauri::command]
+fn crash_clear() {
+    if let Some(file) = crash_file() {
+        let _ = std::fs::remove_file(file);
+    }
+}
+
+/// Opens only the new-issue page of this app's own repository.
+#[tauri::command]
+fn open_issue_url(url: String) -> Invoke<()> {
+    if !url.starts_with("https://github.com/joachimjohansson/dateshelf/issues/new?") || url.len() > 8000 {
+        return Err(CommandError::code("bad_url"));
+    }
+    Command::new(opener())
+        .arg(url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|error| CommandError::new("open_failed", error))
+}
+
 /// Opens the ExifTool download page in the browser (fixed address, never caller-supplied).
 #[tauri::command]
 fn open_exiftool_page() -> Invoke<()> {
@@ -661,6 +719,7 @@ fn active_job(app: &tauri::AppHandle) -> bool {
 /// Block closing the final window and platform quit commands alike until the
 /// worker has completed or acknowledged cooperative cancellation.
 pub(crate) fn run() -> ExitCode {
+    install_crash_hook();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Session::default())
@@ -675,6 +734,9 @@ pub(crate) fn run() -> ExitCode {
             report_rows,
             dir_of,
             open_exiftool_page,
+            crash_report,
+            crash_clear,
+            open_issue_url,
             file_exists,
             find_exiftool,
             open_folder,

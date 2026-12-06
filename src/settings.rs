@@ -53,7 +53,7 @@ pub(crate) fn save(settings: &Settings) -> io::Result<()> {
 }
 
 /// Resolves the per-user settings location without requiring a writable app folder.
-fn settings_path() -> io::Result<PathBuf> {
+pub(crate) fn settings_path() -> io::Result<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         let base = std::env::var_os("LOCALAPPDATA").ok_or_else(|| {

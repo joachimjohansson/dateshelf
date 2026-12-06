@@ -63,6 +63,29 @@ function currentSettings() {
   return s;
 }
 
+// A panic leaves crash-report.txt; the next start offers to send it as a GitHub issue.
+async function offerCrashReport() {
+  let report;
+  try { report = await invoke("crash_report"); } catch { return; }
+  if (!report || document.querySelector("dialog[open]")) return;
+  $("crash-body").value = report;
+  $("crash-dlg").showModal();
+}
+const closeCrash = () => { invoke("crash_clear").catch(() => {}); $("crash-dlg").close(); };
+$("crash-close").addEventListener("click", closeCrash);
+$("crash-dlg").addEventListener("cancel", () => invoke("crash_clear").catch(() => {}));
+$("crash-send").addEventListener("click", async () => {
+  const version = (await window.__TAURI__.app?.getVersion?.().catch(() => "?")) ?? "?";
+  const note = $("crash-note").value.trim();
+  const head = (note ? note + "\n\n" : "") + "Dateshelf " + version + ", " + navigator.userAgent + "\n\n";
+  const fence = "```";
+  const url = (r) => "https://github.com/joachimjohansson/dateshelf/issues/new?title=" + encodeURIComponent("Crash in Dateshelf " + version) + "&body=" + encodeURIComponent(head + fence + "\n" + r + "\n" + fence);
+  let r = $("crash-body").value;
+  while (url(r).length > 7000 && r.length > 200) r = r.slice(0, Math.floor(r.length * 0.8)) + "\n… (truncated)";
+  try { await invoke("open_issue_url", { url: url(r) }); } catch (e) { return showError(e); }
+  closeCrash();
+});
+
 function showError(error) {
   const code = error && error.code ? error.code : "unknown";
   const key = "err_" + code;
@@ -539,6 +562,7 @@ async function init() {
   }
 
   checkUpdate(false);
+  offerCrashReport();
   $("update-check").addEventListener("click", () => checkUpdate(true));
   $("update-now").addEventListener("click", async () => {
     $("update-text").textContent = t("update_installing");

@@ -135,6 +135,16 @@
     <div class="row end"><button class="primary" id="rename-close" data-t="close"></button></div>
   </dialog>
 
+  <dialog id="crash-dlg" aria-labelledby="crash-title">
+    <h2 id="crash-title" data-t="crash_title"></h2>
+    <p data-t="crash_text"></p>
+    <label><span data-t="crash_note"></span><textarea id="crash-note" rows="2"></textarea></label>
+    <textarea id="crash-body" rows="10" readonly spellcheck="false"></textarea>
+    <div class="row end">
+      <button id="crash-close" class="ghost" data-t="close_plain"></button>
+      <button id="crash-send" class="primary" data-t="crash_send"></button>
+    </div>
+  </dialog>
   <dialog id="settings">
     <h2 data-t="settings"></h2>
     <div class="field">
