@@ -26,11 +26,18 @@
     </ol>
 
     <section class="card">
+      <div class="seg mode" role="group" aria-label="Mode">
+        <button data-mode="sort" data-t="mode_sort"></button><button data-mode="rename" data-t="mode_rename"></button>
+      </div>
       <div class="field" data-drop="source">
         <label for="source" data-t="source"></label>
         <div class="row"><input id="source" spellcheck="false" data-tp="drop_hint"><button class="ghost" data-pick="source" data-t="choose"></button></div>
       </div>
-      <div class="field" data-drop="target">
+      <div class="row" id="rename-bar" hidden>
+        <code id="rn-example" class="example"></code>
+        <button id="open-rename" class="ghost" data-t="rn_edit"></button>
+      </div>
+      <div class="field" data-drop="target" id="target-field">
         <label for="target" data-t="target"></label>
         <div class="row"><input id="target" spellcheck="false" data-tp="drop_hint"><button class="ghost" data-pick="target" data-t="choose"></button></div>
       </div>
@@ -86,6 +93,46 @@
       <button class="ghost" id="confirm-no" data-t="no"></button>
       <button class="primary" id="confirm-yes" data-t="yes"></button>
     </div>
+  </dialog>
+
+  <dialog id="rename">
+    <h2 data-t="rn_title"></h2>
+    <div class="field">
+      <label for="rn-preset" data-t="rn_preset"></label>
+      <div class="row">
+        <select id="rn-preset"></select>
+        <input id="rn-preset-name" spellcheck="false" data-tp="rn_preset_name">
+        <button id="rn-preset-save" class="ghost small" data-t="rn_save"></button>
+        <button id="rn-preset-delete" class="ghost small" data-t="rn_delete"></button>
+      </div>
+    </div>
+    <p class="example big"><code id="rn-live"></code></p>
+    <div class="grid2">
+      <div class="field"><label for="rn-client" data-t="rn_client"></label><input id="rn-client" list="rn-client-list" spellcheck="false"><datalist id="rn-client-list"></datalist><div class="chips" id="rn-client-chips"></div></div>
+      <div class="field"><label for="rn-project" data-t="rn_project"></label><input id="rn-project" list="rn-project-list" spellcheck="false"><datalist id="rn-project-list"></datalist><div class="chips" id="rn-project-chips"></div></div>
+      <div class="field"><label for="rn-job" data-t="rn_job"></label><input id="rn-job" list="rn-job-list" spellcheck="false"><datalist id="rn-job-list"></datalist><div class="chips" id="rn-job-chips"></div></div>
+    </div>
+    <div class="field">
+      <label data-t="rn_blocks"></label>
+      <ul id="rn-blocks" class="blocks"></ul>
+    </div>
+    <div class="field">
+      <label for="rn-date" data-t="rn_date"></label>
+      <div class="row"><input id="rn-date" spellcheck="false">
+        <button class="ghost small" data-token="YYYY">YYYY</button><button class="ghost small" data-token="YY">YY</button><button class="ghost small" data-token="MM">MM</button><button class="ghost small" data-token="MMMM" data-t="rn_month"></button><button class="ghost small" data-token="DD">DD</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="rn-sep" data-t="rn_sep"></label>
+        <select id="rn-sep"><option value="-">-</option><option value="_">_</option><option value=".">.</option><option value=" " data-t="rn_space"></option><option value="" data-t="rn_none"></option></select></div>
+      <div class="field"><label for="rn-ext" data-t="rn_ext"></label>
+        <select id="rn-ext"><option value="lower" data-t="rn_lower"></option><option value="upper" data-t="rn_upper"></option><option value="keep" data-t="rn_keep"></option></select></div>
+      <div class="field"><label for="rn-digits" data-t="rn_digits"></label><input id="rn-digits" type="number" min="1" max="9"><small class="hint" data-t="rn_digits_help"></small></div>
+    </div>
+    <label class="check"><input type="checkbox" id="rn-detect"><span><b data-t="rn_detect"></b><small data-t="rn_detect_help"></small></span></label>
+    <div class="chips" id="rn-found"></div>
+    <label class="check"><input type="checkbox" id="rn-move"><span><b data-t="rn_move"></b><small data-t="rn_move_help"></small></span></label>
+    <div class="row end"><button class="primary" id="rename-close" data-t="close"></button></div>
   </dialog>
 
   <dialog id="settings">

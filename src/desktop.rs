@@ -115,6 +115,29 @@ struct Job {
     cancel_file: NamedTempFile,
     /// Written by a preview, read by an apply. Kept alive until the next run.
     plan: NamedTempFile,
+    /// The naming template the worker reads at start; kept so the file outlives the run.
+    _spec: Option<NamedTempFile>,
+}
+
+/// Settings as compared between a preview and its apply: saved templates and the list of
+/// recent names do not change what a run does, so editing them must not void the preview.
+fn comparable(settings: &Settings) -> Settings {
+    let mut settings = settings.clone();
+    if let Some(rename) = settings.rename.as_object_mut() {
+        rename.remove("presets");
+        rename.remove("recent");
+    }
+    settings
+}
+
+/// Renaming without moving works in the source folder alone, so no destination is needed.
+fn renames_in_place(settings: &Settings) -> bool {
+    settings.mode == "rename"
+        && !settings
+            .rename
+            .get("move_files")
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false)
 }
 
 type Session = Mutex<Desktop>;
@@ -133,10 +156,12 @@ impl Desktop {
         if self.job.is_some() {
             return Err(CommandError::code("busy"));
         }
-        if settings.source.trim().is_empty() || settings.target.trim().is_empty() {
+        if settings.source.trim().is_empty()
+            || (settings.target.trim().is_empty() && !renames_in_place(&settings))
+        {
             return Err(CommandError::code("missing_paths"));
         }
-        if apply && self.approved_settings.as_ref() != Some(&settings) {
+        if apply && self.approved_settings.as_ref() != Some(&comparable(&settings)) {
             return Err(CommandError::code("preview_required"));
         }
         let plan = match apply {
@@ -189,7 +214,7 @@ impl Desktop {
         self.snapshot.status = status;
         self.snapshot.can_apply = can_apply;
         if can_apply {
-            self.approved_settings = Some(job.settings);
+            self.approved_settings = Some(comparable(&job.settings));
             self.approved_plan = Some(job.plan);
         }
         self.snapshot.can_save = true;
@@ -227,6 +252,20 @@ impl Job {
         if let Err(error) = settings::save(&settings) {
             writeln!(report, "settings_write: {error}")?;
         }
+        let in_place = renames_in_place(&settings);
+        let spec_file = if settings.mode == "rename" {
+            let mut spec = settings.rename.clone();
+            if !spec.is_object() {
+                spec = serde_json::json!({});
+            }
+            spec["language"] = settings.language.clone().into();
+            let mut file = NamedTempFile::new()?;
+            file.write_all(spec.to_string().as_bytes())?;
+            file.flush()?;
+            Some(file)
+        } else {
+            None
+        };
         let progress = NamedTempFile::new()?;
         let progress_reader = progress.reopen()?;
         let cancel_file = NamedTempFile::new()?;
@@ -241,10 +280,13 @@ impl Job {
         if !settings.exiftool.is_empty() {
             command.arg("--exiftool").arg(&settings.exiftool);
         }
-        if settings.move_library {
+        if let Some(spec) = &spec_file {
+            command.arg("--rename-spec").arg(spec.path());
+        }
+        if settings.move_library && !in_place {
             command.arg("--move-library");
         }
-        if settings.clean_empty {
+        if settings.clean_empty && !in_place {
             command.arg("--clean-empty");
         }
         if apply {
@@ -253,7 +295,7 @@ impl Job {
         command
             .arg("--")
             .arg(&settings.source)
-            .arg(&settings.target);
+            .arg(if in_place { &settings.source } else { &settings.target });
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -275,6 +317,7 @@ impl Job {
             completion: None,
             cancel_file,
             plan,
+            _spec: spec_file,
         })
     }
 
@@ -413,6 +456,16 @@ fn opener() -> &'static str {
     } else {
         "xdg-open"
     }
+}
+
+/// Counts files whose original name contains one of the known client names.
+#[tauri::command]
+async fn scan_clients(source: String, known: Vec<String>) -> Vec<(String, usize)> {
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::rename::count_clients(Path::new(&source), &known)
+    })
+    .await
+    .unwrap_or_default()
 }
 
 /// Opens a folder in the system file manager.
@@ -626,6 +679,7 @@ pub(crate) fn run() -> ExitCode {
             find_exiftool,
             open_folder,
             check_update,
+            scan_clients,
             install_update
         ])
         .on_window_event(|window, event| {

@@ -14,6 +14,8 @@ use std::io::{self, BufRead, BufReader, Seek};
 pub(crate) enum Kind {
     /// A picture sorted into the date folders.
     Move,
+    /// A picture renamed in place.
+    Rename,
     Duplicate,
     Screenshot,
     Meme,
@@ -43,6 +45,7 @@ pub(crate) struct Row {
 #[derive(Clone, Default, Debug, Serialize)]
 pub(crate) struct Summary {
     moves: usize,
+    renames: usize,
     copies: usize,
     duplicates: usize,
     screenshots: usize,
@@ -85,6 +88,8 @@ pub(crate) fn parse_line(line: &str) -> Option<Row> {
             // The date line is the fourth field: "Datum från bildmetadata: 2008-12-09".
             row(kind, head == "KOPIERA", a, b, c)
         }
+        "DÖP OM" => row(Kind::Rename, false, a, b, c),
+        "DÖP OM XMP" => row(Kind::Xmp, false, a, b, None),
         "FLYTTA XMP" | "KOPIERA XMP" => row(Kind::Xmp, head.starts_with("KOPIERA"), a, b, None),
         "ARKIVERA XMP" | "ARKIVERA MAC" | "ARKIVERA MINIATYR" | "ARKIVERADE XMP"
         | "ARKIVERADE MAC" | "ARKIVERADE MINIATYR" => row(Kind::Archive, false, a, b, None),
@@ -171,6 +176,7 @@ pub(crate) fn summarize(file: &File) -> io::Result<Summary> {
         match row.kind {
             Kind::Move if row.copy => summary.copies += 1,
             Kind::Move => summary.moves += 1,
+            Kind::Rename => summary.renames += 1,
             Kind::Duplicate => summary.duplicates += 1,
             Kind::Screenshot => summary.screenshots += 1,
             Kind::Meme => summary.memes += 1,
@@ -248,6 +254,8 @@ mod tests {
         assert_eq!(kind("KOPIERA\ta\tE:\\Misstänkta screenshots\\a.png\tx"), Some(Kind::Screenshot));
         assert_eq!(kind("FLYTTA\ta\tE:/Misstänkta memes/a.gif\tx"), Some(Kind::Meme));
         assert_eq!(kind("FLYTTA XMP\ta.xmp\tb.xmp"), Some(Kind::Xmp));
+        assert_eq!(kind("DÖP OM\ta.jpg\tb.jpg\tx"), Some(Kind::Rename));
+        assert_eq!(kind("DÖP OM XMP\ta.xmp\tb.xmp"), Some(Kind::Xmp));
         assert_eq!(kind("ARKIVERA MAC\ta\tb"), Some(Kind::Archive));
         assert_eq!(kind("TA BORT MAPP\t\"\\\\\\\\?\\\\E:\\\\x\"\ttom mapp"), Some(Kind::Folder));
         assert_eq!(kind("Förhandsvisning, planerade: 3. Bibliotekskopior"), None);

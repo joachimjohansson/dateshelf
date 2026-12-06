@@ -10,6 +10,7 @@ mod desktop;
 mod mac_rests;
 mod metadata;
 mod progress;
+mod rename;
 mod report;
 mod settings;
 mod sidecars;
@@ -47,6 +48,9 @@ struct Args {
     move_library: bool,
     #[arg(long)]
     clean_empty: bool,
+    /// JSON naming template; renames pictures instead of keeping their names.
+    #[arg(long, hide = true)]
+    rename_spec: Option<PathBuf>,
     #[arg(long, hide = true)]
     progress_file: Option<PathBuf>,
     #[arg(long, hide = true)]
@@ -184,7 +188,20 @@ fn run(args: Args) -> Result<bool> {
     cancel.check()?;
     let unresolved_source = std::path::absolute(&args.source)?;
     let source = fs::canonicalize(unresolved_source)?;
-    let destination = canonical_future(&std::path::absolute(&args.destination)?)?;
+    let spec: Option<rename::Spec> = args
+        .rename_spec
+        .as_ref()
+        .map(|path| -> Result<_> { Ok(serde_json::from_slice(&fs::read(path)?)?) })
+        .transpose()?;
+    // Renaming without moving works inside the source folder: no destination, no duplicate
+    // review, no cleanup. A path that cannot exist stands in for the destination.
+    let in_place = spec.as_ref().is_some_and(|spec| !spec.move_files);
+    let destination = if in_place {
+        source.join(".dateshelf-no-destination")
+    } else {
+        canonical_future(&std::path::absolute(&args.destination)?)?
+    };
+    let clean_empty = args.clean_empty && !in_place;
     if !source.is_dir()
         || source.starts_with(&destination)
         || source.ancestors().skip(1).any(is_library)
@@ -214,7 +231,7 @@ fn run(args: Args) -> Result<bool> {
         &source,
         &destination,
         true,
-        args.clean_empty,
+        clean_empty,
         &mut scan_warnings,
         &mut progress,
         &cancel,
@@ -225,13 +242,14 @@ fn run(args: Args) -> Result<bool> {
     if paths.is_empty() {
         println!("Inga bildfiler hittades. Läsvarningar: {scan_warnings}.");
     }
-    let orphans = if args.clean_empty {
+    let orphans = if clean_empty {
         sidecars::orphan_candidates(&xmps, || cancel.check())?
     } else {
         Vec::new()
     };
     let mut sidecars = sidecars::associate(&paths, &xmps);
     let _lock = if args.apply
+        && !in_place
         && (!paths.is_empty()
             || !orphans.is_empty()
             || !mac_files.is_empty()
@@ -256,7 +274,7 @@ fn run(args: Args) -> Result<bool> {
         (plan.take_jobs(&paths, &mut not_shown, &cancel)?, 0)
     } else {
         let mut existing = ImageIndex::default();
-        if !paths.is_empty() {
+        if !paths.is_empty() && !in_place {
             for path in scan(
                 &destination,
                 &destination,
@@ -298,6 +316,11 @@ fn run(args: Args) -> Result<bool> {
                 cancel.check()?;
                 let stamp = Stamp::read(path)?;
                 let library = path.ancestors().any(is_library);
+                if in_place && library {
+                    // Library originals belong to their program; they are never renamed.
+                    processed += 1;
+                    continue;
+                }
                 let copy = library && !args.move_library;
                 let companions = sidecars.remove(path).unwrap_or_default();
                 let mut existing_match = false;
@@ -322,7 +345,8 @@ fn run(args: Args) -> Result<bool> {
                     println!("BIBLIOTEKSKOPIA FINNS REDAN\t{}", display_path(path));
                     continue;
                 }
-                let duplicate = existing_match || matches_index(&first_in_batch, stamp.size, path)?;
+                let duplicate =
+                    !in_place && (existing_match || matches_index(&first_in_batch, stamp.size, path)?);
                 if !duplicate {
                     first_in_batch.insert(stamp.size, path.clone());
                 }
@@ -347,9 +371,13 @@ fn run(args: Args) -> Result<bool> {
                         Category::Photo => date_folder(date, year),
                     }
                 };
-                let folder = destination.join(relative);
-                safe_dir(&destination, &folder)?;
-                let target = reserve_name(path, &folder, &companions, &mut names)?;
+                let target = if in_place {
+                    path.clone()
+                } else {
+                    let folder = destination.join(relative);
+                    safe_dir(&destination, &folder)?;
+                    reserve_name(path, &folder, &companions, &mut names)?
+                };
                 let sidecars = companions
                     .into_iter()
                     .map(|sidecar| -> Result<_> {
@@ -374,6 +402,10 @@ fn run(args: Args) -> Result<bool> {
                 });
             }
         }
+        let mut jobs = jobs;
+        if let Some(spec) = &spec {
+            rename::name_jobs(&mut jobs, spec, in_place)?;
+        }
         (jobs, skipped)
     };
 
@@ -395,10 +427,22 @@ fn run(args: Args) -> Result<bool> {
             }
             return Err(error.into());
         }
-        let action = if job.copy { "KOPIERA" } else { "FLYTTA" };
-        if args.apply
-            && let Err(error) = apply_job(&destination, job)
-        {
+        let action = if in_place {
+            "DÖP OM"
+        } else if job.copy {
+            "KOPIERA"
+        } else {
+            "FLYTTA"
+        };
+        // A preview never touches files; only an apply run executes the job.
+        let applied: Result<()> = if !args.apply {
+            Ok(())
+        } else if in_place {
+            rename::apply_in_place(job).map_err(Into::into)
+        } else {
+            apply_job(&destination, job)
+        };
+        if let Err(error) = applied {
             failures += 1;
             eprintln!(
                 "Fel vid {:?} → {:?}: {error}",
@@ -435,7 +479,7 @@ fn run(args: Args) -> Result<bool> {
     }
     cancel.check()?;
     let mut cleanup_actions = 0;
-    let cleanup_errors = if args.clean_empty {
+    let cleanup_errors = if clean_empty {
         progress.send(3, found, jobs.len() - failures, jobs.len(), failures, true);
         let current_orphans = if args.apply {
             sidecars::orphan_candidates(&orphans, || cancel.check())?

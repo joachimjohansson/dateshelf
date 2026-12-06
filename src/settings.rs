@@ -21,6 +21,10 @@ pub(crate) struct Settings {
     pub clean_empty: bool,
     /// UI language code. Swedish is the stable default for existing installs.
     pub language: String,
+    /// "sort" (the original job) or "rename".
+    pub mode: String,
+    /// The naming dialog's state, owned by the window and read by the worker as the template.
+    pub rename: serde_json::Value,
 }
 
 impl Default for Settings {
@@ -32,6 +36,8 @@ impl Default for Settings {
             move_library: false,
             clean_empty: true,
             language: "sv".to_owned(),
+            mode: "sort".to_owned(),
+            rename: serde_json::Value::Null,
         }
     }
 }
@@ -133,6 +139,8 @@ mod tests {
             move_library: true,
             clean_empty: false,
             language: "en".to_owned(),
+            mode: "rename".to_owned(),
+            rename: serde_json::json!({"client": "GHP", "digits": 4}),
         };
 
         save_to(&settings, &path).unwrap();

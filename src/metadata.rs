@@ -26,7 +26,7 @@ pub fn date_from_filename(path: &Path) -> Option<NaiveDate> {
     let (prefix_and_date, sequence) = stem.rsplit_once('-')?;
     let (prefix, date) = prefix_and_date.rsplit_once('-')?;
     if prefix.chars().filter(|c| c.is_alphabetic()).count() < 3
-        || !(3..=6).contains(&sequence.len())
+        || !(1..=9).contains(&sequence.len())
         || !sequence.bytes().all(|byte| byte.is_ascii_digit())
         || !date.bytes().all(|byte| byte.is_ascii_digit())
     {

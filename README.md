@@ -2,6 +2,19 @@
 
 Dateshelf är ett Windows-program i Rust för att samla bilder från en hårddisk. Filnamnen behålls och bildfilerna skrivs inte om. ZIP-filen innehåller en körfil för 64-bitars Windows samt Rust-källkoden.
 
+## Döp om bilder (0.11.0)
+
+Växla till **Döp om** högst upp i fönstret och öppna **Namnmall…**. Namnet byggs av klossar i vald ordning: Beställare, Projekt, Jobb och Datum, följt av ett löpnummer, till exempel `GHP-Brollop-261206-001.raw` eller `Privat-261206-001.raw`.
+
+- **Tomma klossar hoppas över** utan dubbla skiljetecken.
+- **Datumformat** byggs av `YYYY`, `YY`, `MM`, `MMMM` (månadsnamn) och `DD`.
+- **Löpnumret** räknas per mapp och prefix (alltså per dag) i ordning efter ändringsdatum och sökväg. Antalet siffror väljer du själv och det ökas automatiskt när det inte räcker.
+- **Befintliga namn skrivs aldrig över.** Nummer som redan finns i mappen hoppas över, så ett nytt körning ger inga byten fram och tillbaka.
+- **XMP-filer** följer med och får samma nya namn som bilden.
+- **Beställare i originalnamnet:** står ett känt namn (Privat, samt de du använt förut) i det gamla filnamnet används det i stället för fältet.
+- **Av** för "Flytta också till datummappar" döps bilderna om där de ligger. På sorteras de till målmappen och får de nya namnen.
+- Beställare, projekt och jobb du använt sparas och visas som snabbval, och hela mallar kan sparas under eget namn.
+
 ## Installation och uppdatering
 
 Hämta `Dateshelf_x.y.z_x64-setup.exe` från sidan Releases på GitHub och kör den. Installationen kan hämta ExifTool åt dig. Programmet söker själv efter nya versioner vid start och under Inställningar. Nya releaser byggs genom att pusha en tagg som `v0.10.2`.
