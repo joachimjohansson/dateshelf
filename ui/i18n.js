@@ -47,7 +47,9 @@ const STRINGS = {
     err_missing_paths: "Välj både källa och mål.",
     err_preview_required: "Inställningarna har ändrats. Förhandsvisa igen innan du sorterar.",
     err_busy: "En körning pågår redan.", err_path_encoding: "Sökvägen innehåller tecken som inte kan visas.",
-    err_folder_missing: "Mappen finns inte längre.",
+    err_folder_missing: "Mappen finns inte längre.", err_update_failed: "Uppdateringen misslyckades. Försök igen senare.",
+    update_found: "Version {v} finns att hämta.", update_now: "Uppdatera nu", update_check: "Sök efter uppdatering",
+    update_none: "Du har den senaste versionen.", update_fail: "Kunde inte söka efter uppdatering.", update_installing: "Hämtar och installerar uppdateringen…",
     err_generic: "Fel: {code} {detail}",
   },
   en: {
@@ -95,7 +97,9 @@ const STRINGS = {
     err_missing_paths: "Choose both a source and a destination.",
     err_preview_required: "Settings changed. Preview again before sorting.",
     err_busy: "A run is already in progress.", err_path_encoding: "The path contains characters that cannot be shown.",
-    err_folder_missing: "The folder no longer exists.",
+    err_folder_missing: "The folder no longer exists.", err_update_failed: "The update failed. Try again later.",
+    update_found: "Version {v} is available.", update_now: "Update now", update_check: "Check for updates",
+    update_none: "You have the latest version.", update_fail: "Could not check for updates.", update_installing: "Downloading and installing the update…",
     err_generic: "Error: {code} {detail}",
   },
 };

@@ -2,5 +2,5 @@
   "identifier": "default",
   "description": "The window may call only the app's own commands.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "updater:default"]
 }

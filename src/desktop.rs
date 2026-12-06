@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode, ExitStatus, Stdio};
 use std::sync::{Mutex, MutexGuard};
 use tauri::{Manager, State};
+use tauri_plugin_updater::UpdaterExt;
 use tempfile::NamedTempFile;
 
 
@@ -554,6 +555,47 @@ fn write_report(mut report: File, path: PathBuf) -> io::Result<()> {
     Ok(())
 }
 
+#[derive(Serialize)]
+struct UpdateInfo {
+    version: String,
+}
+
+/// Asks GitHub Releases whether a newer signed version exists.
+#[tauri::command]
+async fn check_update(app: tauri::AppHandle) -> Invoke<Option<UpdateInfo>> {
+    let update = app
+        .updater()
+        .map_err(|error| CommandError::new("update_failed", error))?
+        .check()
+        .await
+        .map_err(|error| CommandError::new("update_failed", error))?;
+    Ok(update.map(|update| UpdateInfo {
+        version: update.version,
+    }))
+}
+
+/// Downloads, verifies (signature) and installs the update, then restarts. Never during a run.
+#[tauri::command]
+async fn install_update(app: tauri::AppHandle) -> Invoke<()> {
+    if active_job(&app) {
+        return Err(CommandError::code("busy"));
+    }
+    let Some(update) = app
+        .updater()
+        .map_err(|error| CommandError::new("update_failed", error))?
+        .check()
+        .await
+        .map_err(|error| CommandError::new("update_failed", error))?
+    else {
+        return Ok(());
+    };
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|error| CommandError::new("update_failed", error))?;
+    app.restart()
+}
+
 fn active_job(app: &tauri::AppHandle) -> bool {
     let session = app.state::<Session>();
     let Ok(mut state) = session.lock() else {
@@ -567,6 +609,7 @@ fn active_job(app: &tauri::AppHandle) -> bool {
 /// worker has completed or acknowledged cooperative cancellation.
 pub(crate) fn run() -> ExitCode {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Session::default())
         .invoke_handler(tauri::generate_handler![
             get_settings,
@@ -581,7 +624,9 @@ pub(crate) fn run() -> ExitCode {
             open_exiftool_page,
             file_exists,
             find_exiftool,
-            open_folder
+            open_folder,
+            check_update,
+            install_update
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event

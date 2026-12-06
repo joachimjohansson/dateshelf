@@ -45,6 +45,8 @@
 
     <p id="exif-warning" class="notice" hidden><span data-t="exif_missing"></span> <button id="exif-fix" class="ghost small" data-t="exif_fix"></button></p>
 
+    <p id="update-banner" class="notice info" hidden><span id="update-text"></span> <button id="update-now" class="ghost small" data-t="update_now"></button></p>
+
     <section class="actions">
       <button id="primary" class="primary"></button>
       <button id="cancel" class="ghost" data-t="cancel" hidden></button>
@@ -93,6 +95,10 @@
       <div class="row"><input id="exiftool" spellcheck="false" data-tp="exiftool_hint"><button class="ghost" data-pick="exiftool" data-t="choose_exe"></button></div>
       <p id="exif-state" class="hint"></p>
       <div class="row"><button id="exif-download" class="ghost" data-t="exif_download"></button></div>
+    </div>
+    <div class="field">
+      <div class="row"><button id="update-check" class="ghost" data-t="update_check"></button></div>
+      <p id="update-state" class="hint"></p>
     </div>
     <div class="row end"><button class="primary" id="settings-close" data-t="close"></button></div>
   </dialog>

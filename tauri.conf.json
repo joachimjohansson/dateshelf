@@ -18,8 +18,16 @@
       "csp": "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMyQjczREU3MzlDMjgxOUUKUldTZWdjSTU1ejIzTW10Q0VERzYyRmFxSlNWallRUEhwaERnZnRTS25jR0REbVBwNTc5UTdTTWsK",
+      "endpoints": ["https://github.com/joachimjohansson/dateshelf/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.png", "icons/icon.ico"],
     "resources": { "installer/get-exiftool.ps1": "get-exiftool.ps1" },

@@ -224,6 +224,20 @@ async function checkExif() {
   return ok;
 }
 
+/** Asks the backend (GitHub Releases) for a newer version; quiet unless the user asked. */
+async function checkUpdate(manual) {
+  try {
+    const update = await invoke("check_update");
+    if (update) {
+      $("update-text").textContent = t("update_found", { v: update.version });
+      $("update-banner").hidden = false;
+    }
+    if (manual) $("update-state").textContent = update ? t("update_found", { v: update.version }) : t("update_none");
+  } catch {
+    if (manual) $("update-state").textContent = t("update_fail");
+  }
+}
+
 function markDirty() {
   if (snap.can_apply && !dirty) {
     dirty = true;
@@ -280,6 +294,16 @@ async function init() {
     }
   }
 
+  checkUpdate(false);
+  $("update-check").addEventListener("click", () => checkUpdate(true));
+  $("update-now").addEventListener("click", async () => {
+    $("update-text").textContent = t("update_installing");
+    try {
+      await invoke("install_update");
+    } catch (e) {
+      showError(e);
+    }
+  });
   $("open-settings").addEventListener("click", () => $("settings").showModal());
   $("exif-fix").addEventListener("click", () => $("settings").showModal());
   $("settings-close").addEventListener("click", () => {
